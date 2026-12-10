@@ -57,6 +57,10 @@ pub fn build(b: *std.Build) !void {
     exe.root_module.addImport("myzql", myzql_dep.module("myzql"));
     say_mod.addImport("myzql", myzql_dep.module("myzql"));
 
+    const zigimg_dep = b.dependency("zigimg", .{});
+    exe.root_module.addImport("zigimg", zigimg_dep.module("zigimg"));
+    say_mod.addImport("zigimg", zigimg_dep.module("zigimg"));
+
     const mime_module = try mime_types.generateMimeModule(b);
     exe.root_module.addImport("mime_types", mime_module);
     say_mod.addImport("mime_types", mime_module);

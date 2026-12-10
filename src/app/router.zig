@@ -65,6 +65,7 @@ pub fn adminRoute(router: anytype) !void {
         .middlewares = &.{ admin_auth },
     });
 
+    group.get("/auth/captcha", admin.auth.captcha, .{});
     group.get("/auth/login", admin.auth.login, .{});
     group.post("/auth/login", admin.auth.loginSave, .{});
     group.get("/auth/logout", admin.auth.logout, .{});

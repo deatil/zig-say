@@ -58,12 +58,8 @@ pub fn getList(alloc: Allocator, io: Io, conn: *Conn, where: QueryWhere) !Result
         const new_keywords = try alloc.print("%{s}%", .{where.keywords});
         const params = .{ new_keywords, where.keywords, status, where.order, where.offset, where.limit };
 
-        const prep_res = try conn.prepare(alloc, io, query);
-        defer prep_res.deinit(alloc);
-        const prep_stmt: PreparedStatement = try prep_res.expect(.stmt);
-
-        const query_res = try conn.executeRows(io, &prep_stmt, params);
-        const rows: ResultSet(BinaryResultRow) = try query_res.expect(.rows);
+        const query_res = try conn.execute(io, query, params);
+        const rows = try query_res.expect(.rows);
 
         return rows;
     }
@@ -80,12 +76,8 @@ pub fn getList(alloc: Allocator, io: Io, conn: *Conn, where: QueryWhere) !Result
     const new_keywords = try alloc.print("%{s}%", .{where.keywords});
     const params = .{ new_keywords, where.keywords, where.order, where.offset, where.limit };
 
-    const prep_res = try conn.prepare(alloc, io, query);
-    defer prep_res.deinit(alloc);
-    const prep_stmt: PreparedStatement = try prep_res.expect(.stmt);
-
-    const query_res = try conn.executeRows(io, &prep_stmt, params);
-    const rows: ResultSet(BinaryResultRow) = try query_res.expect(.rows);
+    const query_res = try conn.execute(io, query, params);
+    const rows = try query_res.expect(.rows);
 
     return rows;
 }
@@ -102,12 +94,8 @@ pub fn getCount(alloc: Allocator, io: Io, conn: *Conn, where: QueryWhere) !u64 {
         const new_keywords = try alloc.print("%{s}%", .{where.keywords});
         const params = .{ new_keywords, where.keywords, status };
 
-        const prep_res = try conn.prepare(alloc, io, query);
-        defer prep_res.deinit(alloc);
-        const prep_stmt: PreparedStatement = try prep_res.expect(.stmt);
-
-        const query_res = try conn.executeRows(io, &prep_stmt, params);
-        const rows: ResultSet(BinaryResultRow) = try query_res.expect(.rows);
+        const query_res = try conn.execute(io, query, params);
+        const rows = try query_res.expect(.rows);
 
         const first_info = try rows.first(io);
         if (first_info) |val| {
@@ -130,12 +118,8 @@ pub fn getCount(alloc: Allocator, io: Io, conn: *Conn, where: QueryWhere) !u64 {
     const new_keywords = try alloc.print("%{s}%", .{where.keywords});
     const params = .{ new_keywords, where.keywords };
 
-    const prep_res = try conn.prepare(alloc, io, query);
-    defer prep_res.deinit(alloc);
-    const prep_stmt: PreparedStatement = try prep_res.expect(.stmt);
-
-    const query_res = try conn.executeRows(io, &prep_stmt, params);
-    const rows: ResultSet(BinaryResultRow) = try query_res.expect(.rows);
+    const query_res = try conn.execute(io, query, params);
+    const rows = try query_res.expect(.rows);
 
     const first_info = try rows.first(io);
     if (first_info) |val| {
@@ -148,7 +132,7 @@ pub fn getCount(alloc: Allocator, io: Io, conn: *Conn, where: QueryWhere) !u64 {
     return 0;
 }
 
-pub fn getInfoById(alloc: Allocator, io: Io, conn: *Conn, id: u32) !CommentUser {
+pub fn getInfoById(_: Allocator, io: Io, conn: *Conn, id: u32) !CommentUser {
     const query =
         \\SELECT c.*, u.username, u.sign as user_sign
         \\FROM say_comment c
@@ -156,12 +140,9 @@ pub fn getInfoById(alloc: Allocator, io: Io, conn: *Conn, id: u32) !CommentUser 
         \\WHERE c.id = ?
         \\LIMIT 1
     ;
-    const prep_res = try conn.prepare(alloc, io, query);
-    defer prep_res.deinit(alloc);
-    const prep_stmt: PreparedStatement = try prep_res.expect(.stmt);
 
-    const query_res = try conn.executeRows(io, &prep_stmt, .{id});
-    const rows: ResultSet(BinaryResultRow) = try query_res.expect(.rows);
+    const query_res = try conn.execute(io, query, .{id});
+    const rows = try query_res.expect(.rows);
 
     const first_info = try rows.first(io);
     if (first_info) |val| {
@@ -174,18 +155,14 @@ pub fn getInfoById(alloc: Allocator, io: Io, conn: *Conn, id: u32) !CommentUser 
     return .{};
 }
 
-pub fn updateInfoById(alloc: Allocator, io: Io, conn: *Conn, id: u32, comment: Comment) !bool {
+pub fn updateInfoById(_: Allocator, io: Io, conn: *Conn, id: u32, comment: Comment) !bool {
     const query =
         \\UPDATE say_comment
         \\SET user_id = ?, topic_id = ?, content = ?, status = ?, add_time = ?, add_ip = ?
         \\WHERE id = ?
     ;
 
-    const prep_res = try conn.prepare(alloc, io, query);
-    defer prep_res.deinit(alloc);
-    const prep_stmt: PreparedStatement = try prep_res.expect(.stmt);
-
-    const exe_res = try conn.execute(io, &prep_stmt, .{
+    const exe_res = try conn.execute(io, query, .{
         comment.user_id,
         comment.topic_id,
         comment.content,
@@ -205,16 +182,13 @@ pub fn updateInfoById(alloc: Allocator, io: Io, conn: *Conn, id: u32, comment: C
     return true;
 }
 
-pub fn addInfo(alloc: Allocator, io: Io, conn: *Conn, comment: Comment) !bool {
+pub fn addInfo(_: Allocator, io: Io, conn: *Conn, comment: Comment) !bool {
     const query =
         \\INSERT INTO say_comment
         \\(user_id, topic_id, content, status, add_time, add_ip)
         \\VALUES (?, ?, ?, ?, ?, ?)
     ;
 
-    const prep_res = try conn.prepare(alloc, io, query);
-    defer prep_res.deinit(alloc);
-    const prep_stmt: PreparedStatement = try prep_res.expect(.stmt);
     const params = .{
         comment.user_id,
         comment.topic_id,
@@ -224,7 +198,7 @@ pub fn addInfo(alloc: Allocator, io: Io, conn: *Conn, comment: Comment) !bool {
         comment.add_ip,
     };
 
-    const exe_res = try conn.execute(io, &prep_stmt, params);
+    const exe_res = try conn.execute(io, query, params);
     const ok: OkPacket = try exe_res.expect(.ok);
     const affected_rows: u64 = ok.affected_rows;
 
@@ -235,18 +209,14 @@ pub fn addInfo(alloc: Allocator, io: Io, conn: *Conn, comment: Comment) !bool {
     return false;
 }
 
-pub fn deleteInfo(alloc: Allocator, io: Io, conn: *Conn, id: u32) !bool {
+pub fn deleteInfo(_: Allocator, io: Io, conn: *Conn, id: u32) !bool {
     const query =
         \\DELETE FROM say_comment
         \\WHERE id = ?
     ;
 
-    const prep_res = try conn.prepare(alloc, io, query);
-    defer prep_res.deinit(alloc);
-    const prep_stmt: PreparedStatement = try prep_res.expect(.stmt);
-
     const param = .{id};
-    const exe_res = try conn.execute(io, &prep_stmt, param);
+    const exe_res = try conn.execute(io, query, param);
 
     const ok: OkPacket = try exe_res.expect(.ok);
     const affected_rows: u64 = ok.affected_rows;
@@ -257,7 +227,7 @@ pub fn deleteInfo(alloc: Allocator, io: Io, conn: *Conn, id: u32) !bool {
     return false;
 }
 
-pub fn getListByTopicId(alloc: Allocator, io: Io, conn: *Conn, topic_id: u32, where: QueryWhere) !ResultSet(BinaryResultRow) {
+pub fn getListByTopicId(_: Allocator, io: Io, conn: *Conn, topic_id: u32, where: QueryWhere) !ResultSet(BinaryResultRow) {
     const query =
         \\SELECT c.*, u.username, u.sign as user_sign
         \\FROM say_comment c
@@ -269,17 +239,13 @@ pub fn getListByTopicId(alloc: Allocator, io: Io, conn: *Conn, topic_id: u32, wh
 
     const params = .{ topic_id, where.order, where.offset, where.limit };
 
-    const prep_res = try conn.prepare(alloc, io, query);
-    defer prep_res.deinit(alloc);
-    const prep_stmt: PreparedStatement = try prep_res.expect(.stmt);
-
-    const query_res = try conn.executeRows(io, &prep_stmt, params);
-    const rows: ResultSet(BinaryResultRow) = try query_res.expect(.rows);
+    const query_res = try conn.execute(io, query, params);
+    const rows = try query_res.expect(.rows);
 
     return rows;
 }
 
-pub fn getCountByTopicId(alloc: Allocator, io: Io, conn: *Conn, topic_id: u32) !u64 {
+pub fn getCountByTopicId(_: Allocator, io: Io, conn: *Conn, topic_id: u32) !u64 {
     const query =
         \\SELECT count(id) as n
         \\FROM say_comment
@@ -289,12 +255,8 @@ pub fn getCountByTopicId(alloc: Allocator, io: Io, conn: *Conn, topic_id: u32) !
 
     const params = .{topic_id};
 
-    const prep_res = try conn.prepare(alloc, io, query);
-    defer prep_res.deinit(alloc);
-    const prep_stmt: PreparedStatement = try prep_res.expect(.stmt);
-
-    const query_res = try conn.executeRows(io, &prep_stmt, params);
-    const rows: ResultSet(BinaryResultRow) = try query_res.expect(.rows);
+    const query_res = try conn.execute(io, query, params);
+    const rows = try query_res.expect(.rows);
 
     const first_info = try rows.first(io);
     if (first_info) |val| {

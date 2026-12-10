@@ -1,12 +1,12 @@
 .{
     .name = .zigsay,
     .fingerprint = 0x2a2010f594d1ab96,
-    .version = "1.1.15",
+    .version = "1.1.16",
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .myzql = .{
-            .url = "git+https://github.com/speed2exe/myzql?ref=main#8c06708189a14bc38e424befd1f8c003a3e28071",
-            .hash = "myzql-0.0.0-XU5aAI4HBAAalULDK_UnCAaMA1fBfQqf4065zZZte4nZ",
+            .url = "git+https://github.com/speed2exe/myzql?ref=main#0f09fef5d41b5771a6d7bef889a9635ceb766711",
+            .hash = "myzql-0.0.0-XU5aAGoaBgBlh8dZFTNyvZUAeB96j08MJ-FGC-LlxqbK",
         },
         .httpz = .{
             .url = "git+https://github.com/karlseguin/http.zig?ref=master#8aeb4e522b122fd2d9ba6731480b5d3878d2845f",
@@ -19,6 +19,10 @@
         .@"zig-vin" = .{
             .url = "git+https://github.com/deatil/zig-vin?ref=v0.2.3#176cf9aa7d3b3fbe6dc75a772173d0bf935a7801",
             .hash = "zig_vin-0.2.3-Lkc0nMxGCgDFVOgBiNvwxtZmGD8ST-TeVTb0woF_5Dx6",
+        },
+        .zigimg = .{
+            .url = "git+https://github.com/zigimg/zigimg?ref=master#7bc6e14b9af263ba28b6ff9cc02c1bc456363bd3",
+            .hash = "zigimg-0.1.0-8_eo2k2sGAA2W-wzlu9NVeIXOhzDrOde9ZiRoHsv15FN",
         },
     },
     .paths = .{

@@ -24,6 +24,12 @@
 			<div class="layui-form-item">
 				<input placeholder="密 码" type="password" lay-verify="required" hover class="layui-input login-password"  />
 			</div>
+			<div class="layui-form-item captcha-box">
+				<input placeholder="验证码" type="text" lay-verify="required" hover class="layui-input login-captcha"  />
+                <div class="img" id="captchaImg">
+                    <img class="captcha-img js-captcha-btn" src="/admin/auth/captcha" data-src="/admin/auth/captcha">
+                </div>
+			</div>
 
 			<div class="layui-form-item">
 				<button type="button" class="pear-btn pear-btn-success login" lay-submit lay-filter="login">
@@ -41,11 +47,21 @@
 				var button = layui.button;
 				var popup = layui.popup;
 				var $ = layui.jquery;
+
+				// 刷新验证码
+				$(".js-captcha-btn").click(function(e) {
+					e.stopPropagation;
+					e.preventDefault;
+					
+					var url = $(this).data("src") + "?t=" + Math.random();
+					$(this).attr("src", url);
+				});
 				
                 // 登 录 提 交
 				form.on('submit(login)', function(data) {
 					var name = $(data.form).find('.login-name').val();            
 					var password = $(data.form).find('.login-password').val();            
+					var captcha = $(data.form).find('.login-captcha').val();            
 
 					var url = "/admin/auth/login";
 
@@ -57,6 +73,7 @@
 							$.post(url, {
 								'username': name,
 								'password': password,
+								'captcha': captcha,
 							}, function(data) {
 								if (data.code == 0) {
 									popup.success("登录成功", function() {

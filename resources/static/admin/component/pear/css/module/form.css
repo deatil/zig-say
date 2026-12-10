@@ -61,3 +61,15 @@ textarea::-webkit-input-placeholder {
 .layui-form-select dl::-webkit-scrollbar-corner {
 	background: #f6f6f6;
 }
+
+.captcha-box {
+	position: relative;
+}
+.captcha-box #captchaImg {
+	position: absolute;
+	top: 0;
+	right: 0px;
+}
+.captcha-box #captchaImg img {
+	height: 44px;
+}
