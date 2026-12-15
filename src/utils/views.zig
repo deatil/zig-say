@@ -23,6 +23,7 @@ pub fn view(app: *App, resp: *httpz.Response, tpl: []const u8, data: anytype) !v
     });
 
     var env = app.view;
+    env.resetDiag();
 
     const output = env.render(tpl, ctx) catch {
         var msg = try resp.arena.dupe(u8, "File Not Found");
